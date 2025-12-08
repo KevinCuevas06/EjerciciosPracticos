@@ -1,0 +1,558 @@
+# Ejercicios Practicos 
+```java
+```
+/*
+KEVIN EDUARDO CUEVAS CASTILLO
+EJERCICIOS PRACTICOS 
+GTID141
+SIMULADOR DE ARBOL
+*/
+
+package setoperations;
+
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.HashSet;
+import java.util.Set;
+
+public class SetFrame extends JFrame {
+    private Set<String> conjuntoA;
+    private Set<String> conjuntoB;
+    private DefaultListModel<String> listModelA;
+    private DefaultListModel<String> listModelB;
+    private DefaultListModel<String> listModelResult;
+    
+    private JTextField datoField;
+    private JTextArea infoArea;
+    private JTextArea resultArea;
+    private JLabel statusLabel;
+
+    public SetFrame() {
+        setTitle("Operaciones con Conjuntos (Set) - Java Swing");
+        setSize(1100, 750);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        //sirve ´para  Inicializar conjuntos
+        conjuntoA = new HashSet<>();
+        conjuntoB = new HashSet<>();
+        
+        // Inicializa modelos de la lista
+        listModelA = new DefaultListModel<>();
+        listModelB = new DefaultListModel<>();
+        listModelResult = new DefaultListModel<>();
+
+        // ========== PANEL SUPERIOR - INFORMACIÓN ==========
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBackground(new Color(240, 248, 255));
+        topPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        
+        // Panel de título
+        JLabel titleLabel = new JLabel("OPERACIONES CON CONJUNTOS (SET)", SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        titleLabel.setForeground(new Color(25, 25, 112));
+        topPanel.add(titleLabel, BorderLayout.NORTH);
+        
+        // Panel de información
+        infoArea = new JTextArea(4, 50);
+        infoArea.setEditable(false);
+        infoArea.setFont(new Font("Arial", Font.PLAIN, 13));
+        infoArea.setText(" DATOS DEL ENTORNO (ESTUDIANTES):\n"
+                       + "• Nombre\n"
+                       + "• Edad\n"
+                       + "• Carrera\n"
+                       + "• Semestre\n"
+                       + "• Promedio\n\n"
+                       + "📝 Formato de entrada: Nombre,Edad,Carrera,Semestre,Promedio\n"
+                       + "   Ejemplo: Juan,21,Ingeniería,5,8.5");
+        
+        JScrollPane infoScroll = new JScrollPane(infoArea);
+        infoScroll.setBorder(BorderFactory.createTitledBorder("📋 Información del Sistema"));
+        topPanel.add(infoScroll, BorderLayout.CENTER);
+        
+        add(topPanel, BorderLayout.NORTH);
+
+        // ========== PANEL CENTRAL - CONJUNTOS ==========
+        JPanel centerPanel = new JPanel(new GridLayout(1, 3, 15, 15));
+        centerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        centerPanel.setBackground(new Color(245, 245, 245));
+        
+        // Conjunto A
+        JList<String> listA = new JList<>(listModelA);
+        listA.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        listA.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane scrollA = new JScrollPane(listA);
+        scrollA.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(Color.BLUE, 2),
+            " CONJUNTO A",
+            javax.swing.border.TitledBorder.CENTER,
+            javax.swing.border.TitledBorder.TOP,
+            new Font("Arial", Font.BOLD, 14),
+            Color.BLUE));
+        
+        // Conjunto B
+        JList<String> listB = new JList<>(listModelB);
+        listB.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        listB.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane scrollB = new JScrollPane(listB);
+        scrollB.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(Color.RED, 2),
+            " CONJUNTO B",
+            javax.swing.border.TitledBorder.CENTER,
+            javax.swing.border.TitledBorder.TOP,
+            new Font("Arial", Font.BOLD, 14),
+            Color.RED));
+        
+        // Resultado
+        JList<String> listResult = new JList<>(listModelResult);
+        listResult.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        listResult.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane scrollResult = new JScrollPane(listResult);
+        scrollResult.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(Color.GREEN, 2),
+            " RESULTADO",
+            javax.swing.border.TitledBorder.CENTER,
+            javax.swing.border.TitledBorder.TOP,
+            new Font("Arial", Font.BOLD, 14),
+            new Color(0, 100, 0)));
+        
+        centerPanel.add(scrollA);
+        centerPanel.add(scrollB);
+        centerPanel.add(scrollResult);
+        
+        add(centerPanel, BorderLayout.CENTER);
+
+        // ========== PANEL INFERIOR - CONTROLES ==========
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        
+        // Panel de entrada de datos
+        JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        inputPanel.setBackground(new Color(230, 240, 255));
+        
+        JLabel datoLabel = new JLabel("Ingrese dato:");
+        datoLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        
+        datoField = new JTextField(35);
+        datoField.setText("Juan,21,Ingeniería,5,8.5");
+        datoField.setFont(new Font("Arial", Font.PLAIN, 12));
+        
+        JButton addABtn = createStyledButton("➕ Agregar a A", new Color(0, 100, 0), Color.WHITE);
+        JButton addBBtn = createStyledButton("➕ Agregar a B", new Color(178, 34, 34), Color.WHITE);
+        JButton clearBtn = createStyledButton("🧹 Limpiar Campo", Color.ORANGE, Color.BLACK);
+        
+        inputPanel.add(datoLabel);
+        inputPanel.add(datoField);
+        inputPanel.add(addABtn);
+        inputPanel.add(addBBtn);
+        inputPanel.add(clearBtn);
+        
+        // Panel de operaciones básicas
+        JPanel basicOpsPanel = new JPanel(new GridLayout(2, 5, 5, 5));
+        basicOpsPanel.setBorder(BorderFactory.createTitledBorder("🔧 OPERACIONES BÁSICAS"));
+        basicOpsPanel.setBackground(new Color(248, 248, 255));
+        
+        JButton removeABtn = createStyledButton("Remover de A", new Color(220, 20, 60), Color.WHITE);
+        JButton removeBBtn = createStyledButton("Remover de B", new Color(220, 20, 60), Color.WHITE);
+        JButton clearABtn = createStyledButton("Vaciar A", new Color(255, 140, 0), Color.BLACK);
+        JButton clearBBtn = createStyledButton("Vaciar B", new Color(255, 140, 0), Color.BLACK);
+        JButton containsABtn = createStyledButton("¿Contiene A?", new Color(30, 144, 255), Color.WHITE);
+        JButton containsBBtn = createStyledButton("¿Contiene B?", new Color(30, 144, 255), Color.WHITE);
+        JButton sizeABtn = createStyledButton("Tamaño A", new Color(138, 43, 226), Color.WHITE);
+        JButton sizeBBtn = createStyledButton("Tamaño B", new Color(138, 43, 226), Color.WHITE);
+        JButton isEmptyABtn = createStyledButton("¿A vacío?", new Color(218, 112, 214), Color.BLACK);
+        JButton isEmptyBBtn = createStyledButton("¿B vacío?", new Color(218, 112, 214), Color.BLACK);
+        
+        basicOpsPanel.add(removeABtn);
+        basicOpsPanel.add(removeBBtn);
+        basicOpsPanel.add(clearABtn);
+        basicOpsPanel.add(clearBBtn);
+        basicOpsPanel.add(containsABtn);
+        basicOpsPanel.add(containsBBtn);
+        basicOpsPanel.add(sizeABtn);
+        basicOpsPanel.add(sizeBBtn);
+        basicOpsPanel.add(isEmptyABtn);
+        basicOpsPanel.add(isEmptyBBtn);
+        
+        // Panel de operaciones entre conjuntos
+        JPanel setOpsPanel = new JPanel(new GridLayout(2, 3, 5, 5));
+        setOpsPanel.setBorder(BorderFactory.createTitledBorder("🔄 OPERACIONES ENTRE CONJUNTOS"));
+        setOpsPanel.setBackground(new Color(248, 248, 255));
+        
+        JButton unionBtn = createStyledButton("Unión (A ∪ B)", new Color(50, 205, 50), Color.BLACK);
+        JButton intersectionBtn = createStyledButton("Intersección (A ∩ B)", new Color(255, 69, 0), Color.WHITE);
+        JButton differenceBtn = createStyledButton("Diferencia (A - B)", new Color(65, 105, 225), Color.WHITE);
+        JButton symDifferenceBtn = createStyledButton("Diferencia Simétrica", new Color(148, 0, 211), Color.WHITE);
+        JButton subsetBtn = createStyledButton("¿A ⊆ B?", new Color(210, 105, 30), Color.WHITE);
+        JButton equalsBtn = createStyledButton("¿A = B?", new Color(0, 139, 139), Color.WHITE);
+        
+        setOpsPanel.add(unionBtn);
+        setOpsPanel.add(intersectionBtn);
+        setOpsPanel.add(differenceBtn);
+        setOpsPanel.add(symDifferenceBtn);
+        setOpsPanel.add(subsetBtn);
+        setOpsPanel.add(equalsBtn);
+        
+        // Panel de operaciones combinado
+        JPanel opsContainer = new JPanel(new GridLayout(1, 2, 10, 0));
+        opsContainer.add(basicOpsPanel);
+        opsContainer.add(setOpsPanel);
+        
+        // Panel de resultados
+        resultArea = new JTextArea(5, 50);
+        resultArea.setEditable(false);
+        resultArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        resultArea.setBackground(new Color(248, 248, 248));
+        JScrollPane resultScroll = new JScrollPane(resultArea);
+        resultScroll.setBorder(BorderFactory.createTitledBorder("📊 RESULTADOS DETALLADOS"));
+        
+        // Status bar
+        statusLabel = new JLabel(" Estado: Listo. Conjunto A: 0 elementos | Conjunto B: 0 elementos ");
+        statusLabel.setFont(new Font("Arial", Font.BOLD, 12));
+        statusLabel.setBackground(new Color(240, 230, 140));
+        statusLabel.setOpaque(true);
+        statusLabel.setBorder(BorderFactory.createLoweredBevelBorder());
+        
+        // Organizar bottom panel
+        bottomPanel.add(inputPanel, BorderLayout.NORTH);
+        bottomPanel.add(opsContainer, BorderLayout.CENTER);
+        bottomPanel.add(resultScroll, BorderLayout.SOUTH);
+        
+        add(bottomPanel, BorderLayout.SOUTH);
+        add(statusLabel, BorderLayout.PAGE_END);
+
+        // ========== LISTENERS ==========
+        addABtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                addToSet(conjuntoA, listModelA, "A");
+            }
+        });
+
+        addBBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                addToSet(conjuntoB, listModelB, "B");
+            }
+        });
+
+        clearBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                datoField.setText("");
+                datoField.requestFocus();
+            }
+        });
+
+        removeABtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                removeFromSet(conjuntoA, listModelA, "A");
+            }
+        });
+
+        removeBBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                removeFromSet(conjuntoB, listModelB, "B");
+            }
+        });
+
+        clearABtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                clearSet(conjuntoA, listModelA, "A");
+            }
+        });
+
+        clearBBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                clearSet(conjuntoB, listModelB, "B");
+            }
+        });
+
+        containsABtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                checkContains(conjuntoA, "A");
+            }
+        });
+
+        containsBBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                checkContains(conjuntoB, "B");
+            }
+        });
+
+        sizeABtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                showSize(conjuntoA, "A");
+            }
+        });
+
+        sizeBBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                showSize(conjuntoB, "B");
+            }
+        });
+
+        isEmptyABtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                checkEmpty(conjuntoA, "A");
+            }
+        });
+
+        isEmptyBBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                checkEmpty(conjuntoB, "B");
+            }
+        });
+
+        unionBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                performUnion();
+            }
+        });
+
+        intersectionBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                performIntersection();
+            }
+        });
+
+        differenceBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                performDifference();
+            }
+        });
+
+        symDifferenceBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                performSymmetricDifference();
+            }
+        });
+
+        subsetBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                checkSubset();
+            }
+        });
+
+        equalsBtn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                checkEquals();
+            }
+        });
+
+        // Cargar datos de ejemplo
+        loadExampleData();
+        updateStatus();
+    }
+
+    private JButton createStyledButton(String text, Color bgColor, Color fgColor) {
+        JButton button = new JButton(text);
+        button.setBackground(bgColor);
+        button.setForeground(fgColor);
+        button.setFont(new Font("Arial", Font.BOLD, 12));
+        button.setFocusPainted(false);
+        button.setBorder(BorderFactory.createRaisedBevelBorder());
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return button;
+    }
+
+    private void addToSet(Set<String> conjunto, DefaultListModel<String> listModel, String nombreConjunto) {
+        String dato = datoField.getText().trim();
+        if (!dato.isEmpty()) {
+            if (conjunto.add(dato)) {
+                listModel.addElement(dato);
+                resultArea.append(" Dato agregado al Conjunto " + nombreConjunto + ": " + dato + "\n");
+            } else {
+                resultArea.append(" El dato ya existe en el Conjunto " + nombreConjunto + ": " + dato + "\n");
+            }
+            datoField.setText("");
+            updateStatus();
+        } else {
+            JOptionPane.showMessageDialog(this, " Ingresa un dato primero", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void removeFromSet(Set<String> conjunto, DefaultListModel<String> listModel, String nombreConjunto) {
+        String dato = datoField.getText().trim();
+        if (!dato.isEmpty()) {
+            if (conjunto.remove(dato)) {
+                listModel.removeElement(dato);
+                resultArea.append(" Dato removido del Conjunto " + nombreConjunto + ": " + dato + "\n");
+            } else {
+                resultArea.append(" El dato no existe en el Conjunto " + nombreConjunto + ": " + dato + "\n");
+            }
+            datoField.setText("");
+            updateStatus();
+        } else {
+            JOptionPane.showMessageDialog(this, " Ingresa un dato primero", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void clearSet(Set<String> conjunto, DefaultListModel<String> listModel, String nombreConjunto) {
+        int confirm = JOptionPane.showConfirmDialog(this, 
+            "¿Estás seguro de vaciar el Conjunto " + nombreConjunto + "?\n" +
+            "Se eliminarán todos los elementos (" + conjunto.size() + ").", 
+            "Confirmar", 
+            JOptionPane.YES_NO_OPTION);
+        
+        if (confirm == JOptionPane.YES_OPTION) {
+            conjunto.clear();
+            listModel.clear();
+            resultArea.append("🧹 Conjunto " + nombreConjunto + " vaciado (" + listModelResult.size() + " elementos eliminados)\n");
+            updateStatus();
+        }
+    }
+
+    private void checkContains(Set<String> conjunto, String nombreConjunto) {
+        String dato = datoField.getText().trim();
+        if (!dato.isEmpty()) {
+            boolean contiene = conjunto.contains(dato);
+            resultArea.append(" Conjunto " + nombreConjunto + " " + 
+                           (contiene ? "SÍ" : "NO") + " contiene: " + dato + "\n");
+        } else {
+            JOptionPane.showMessageDialog(this, " Ingresa un dato primero", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void showSize(Set<String> conjunto, String nombreConjunto) {
+        resultArea.append("📏 Tamaño del Conjunto " + nombreConjunto + ": " + conjunto.size() + " elementos\n");
+    }
+
+    private void checkEmpty(Set<String> conjunto, String nombreConjunto) {
+        boolean vacio = conjunto.isEmpty();
+        resultArea.append("📭 Conjunto " + nombreConjunto + " está " + 
+                       (vacio ? "VACÍO" : "NO VACÍO") + "\n");
+    }
+
+    private void performUnion() {
+        Set<String> union = new HashSet<>(conjuntoA);
+        union.addAll(conjuntoB);
+        mostrarResultado(union, "Unión (A ∪ B)");
+        resultArea.append("🔗 Unión realizada: A(" + conjuntoA.size() + ") ∪ B(" + conjuntoB.size() + 
+                        ") = " + union.size() + " elementos\n");
+    }
+
+    private void performIntersection() {
+        Set<String> intersection = new HashSet<>(conjuntoA);
+        intersection.retainAll(conjuntoB);
+        mostrarResultado(intersection, "Intersección (A ∩ B)");
+        resultArea.append("🔗 Intersección realizada: Elementos comunes = " + intersection.size() + "\n");
+    }
+
+    private void performDifference() {
+        Set<String> difference = new HashSet<>(conjuntoA);
+        difference.removeAll(conjuntoB);
+        mostrarResultado(difference, "Diferencia (A - B)");
+        resultArea.append("🔗 Diferencia A - B: " + difference.size() + " elementos\n");
+    }
+
+    private void performSymmetricDifference() {
+        Set<String> union = new HashSet<>(conjuntoA);
+        union.addAll(conjuntoB);
+        
+        Set<String> intersection = new HashSet<>(conjuntoA);
+        intersection.retainAll(conjuntoB);
+        
+        Set<String> symmetric = new HashSet<>(union);
+        symmetric.removeAll(intersection);
+        
+        mostrarResultado(symmetric, "Diferencia Simétrica (A Δ B)");
+        resultArea.append("🔗 Diferencia simétrica: " + symmetric.size() + " elementos\n");
+    }
+
+    private void checkSubset() {
+        boolean esSubconjunto = conjuntoA.containsAll(conjuntoB);
+        resultArea.append("🔍 ¿A ⊆ B? " + (esSubconjunto ? " SÍ" : " NO") + "\n");
+    }
+
+    private void checkEquals() {
+        boolean iguales = conjuntoA.equals(conjuntoB);
+        resultArea.append("🔍 ¿A = B? " + (iguales ? " SÍ" : " NO") + "\n");
+    }
+
+    private void mostrarResultado(Set<String> resultado, String operacion) {
+        listModelResult.clear();
+        for (String elemento : resultado) {
+            listModelResult.addElement(elemento);
+        }
+        resultArea.append("📊 " + operacion + " - " + resultado.size() + " elementos\n");
+    }
+
+    private void loadExampleData() {
+        // Datos de ejemplo para el Conjunto A
+        String[] datosA = {
+            "Juan,21,Ingeniería,5,8.5",
+            "María,22,Medicina,6,9.2",
+            "Carlos,20,Derecho,4,7.8",
+            "Ana,23,Arquitectura,7,8.9",
+            "Luis,19,Administración,3,7.5"
+        };
+        
+        // Datos de ejemplo para el Conjunto B
+        String[] datosB = {
+            "Juan,21,Ingeniería,5,8.5",  // Elemento común
+            "María,22,Medicina,6,9.2",   // Elemento común
+            "Pedro,24,Psicología,8,8.0",
+            "Sofía,21,Biología,5,8.7",
+            "Diego,20,Informática,4,8.2"
+        };
+        
+        resultArea.append("📚 CARGANDO DATOS DE EJEMPLO...\n");
+        
+        // Agregar datos al Conjunto A
+        for (String dato : datosA) {
+            conjuntoA.add(dato);
+            listModelA.addElement(dato);
+        }
+        
+        // Agregar datos al Conjunto B
+        for (String dato : datosB) {
+            conjuntoB.add(dato);
+            listModelB.addElement(dato);
+        }
+        
+        resultArea.append(" Conjunto A: " + datosA.length + " estudiantes\n");
+        resultArea.append(" Conjunto B: " + datosB.length + " estudiantes\n");
+        resultArea.append(" " + (conjuntoA.containsAll(conjuntoB) ? "2" : "0") + " elementos comunes\n");
+        resultArea.append("-".repeat(50) + "\n");
+    }
+
+    private void updateStatus() {
+        statusLabel.setText(" Estado: Listo | Conjunto A: " + conjuntoA.size() + 
+                          " elementos | Conjunto B: " + conjuntoB.size() + 
+                          " elementos | Resultado: " + listModelResult.size() + " elementos ");
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            
+            SetFrame frame = new SetFrame();
+            frame.setVisible(true);
+            frame.setLocationRelativeTo(null);
+        });
+    }
+}
+'''
